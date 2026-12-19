@@ -2,6 +2,7 @@
 import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
+import { solverHeaders } from '@/lib/solver-headers';
 import { getActiveScenarioId } from '@/lib/scenario';
 import { filterPropertiesWithinRadius } from '@/lib/property-radius';
 import type { Branch, Crew, Property } from '@/lib/types';
@@ -107,7 +108,7 @@ async function invokeSolver(
   }
   const res = await fetch(PYTHON_SOLVER_URL, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: solverHeaders(),
     body: JSON.stringify({ run_id: runId, ...payload, properties: withEffectiveLabor(payload.properties) }),
   });
   if (!res.ok) throw new Error(`Solver returned ${res.status}: ${await res.text()}`);

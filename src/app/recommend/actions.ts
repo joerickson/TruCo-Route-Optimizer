@@ -2,6 +2,7 @@
 import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
+import { solverHeaders } from '@/lib/solver-headers';
 import type { Branch, Crew, Property } from '@/lib/types';
 import { withEffectiveLabor } from '@/lib/effective-labor';
 import { getActiveScenarioId } from '@/lib/scenario';
@@ -79,7 +80,7 @@ async function invokeRecommend(
   if (!PYTHON_SOLVER_URL) throw new Error('PYTHON_SOLVER_URL is not configured.');
   const res = await fetch(PYTHON_SOLVER_URL, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: solverHeaders(),
     body: JSON.stringify({
       recommendation_id: recId,
       mode: 'recommend',

@@ -1,6 +1,6 @@
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { getServerClient } from '@/lib/supabase';
+import { getServiceClient } from '@/lib/supabase';
 import type { CrewRecommendation, RecommendationResult } from '@/lib/types';
 import { RecommendRefresher } from './recommend-refresher';
 import { RecommendForm } from './recommend-form';
@@ -14,7 +14,7 @@ function isDeltaShape(r: RecommendationResult | null | undefined): boolean {
 }
 
 export default async function RecommendPage() {
-  const supabase = getServerClient();
+  const supabase = getServiceClient();
   const scenarioId = await getActiveScenarioId();
   const { data } = await supabase
     .from('crew_recommendations')

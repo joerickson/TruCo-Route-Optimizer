@@ -2,6 +2,7 @@
 import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
+import { solverHeaders } from '@/lib/solver-headers';
 import { parseScheduleFile, parseDayOfWeek, resolveCrewId } from '@/lib/schedule-import';
 import type { Branch, Crew, Property } from '@/lib/types';
 import { withEffectiveLabor } from '@/lib/effective-labor';
@@ -133,7 +134,7 @@ async function invokeEvaluate(runId: string, payload: { crews: Crew[]; branches:
   }
   const res = await fetch(PYTHON_SOLVER_URL, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: solverHeaders(),
     body: JSON.stringify({ run_id: runId, ...payload, properties: withEffectiveLabor(payload.properties), mode: 'evaluate' }),
   });
   if (!res.ok) throw new Error(`Solver returned ${res.status}: ${await res.text()}`);

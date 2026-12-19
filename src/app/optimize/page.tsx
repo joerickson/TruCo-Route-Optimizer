@@ -2,7 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import Link from 'next/link';
-import { getServerClient } from '@/lib/supabase';
+import { getServiceClient } from '@/lib/supabase';
 import type { OptimizationRun } from '@/lib/types';
 import { OptimizeForm } from './optimize-form';
 import { getActiveScenarioId } from '@/lib/scenario';
@@ -21,7 +21,7 @@ function defaultPeakWeek(): string {
 }
 
 export default async function OptimizePage() {
-  const supabase = getServerClient();
+  const supabase = getServiceClient();
   const scenarioId = await getActiveScenarioId();
 
   if (!scenarioId) {

@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getServerClient } from '@/lib/supabase';
+import { getServiceClient } from '@/lib/supabase';
 import type { OptimizationRun, CrewDayRoute } from '@/lib/types';
 import { dayName, formatHours, formatMiles } from '@/lib/utils';
 import { RunRefresher } from './refresher';
@@ -32,7 +32,7 @@ export default async function RunPage({
   const view: 'list' | 'map' | 'calendar' =
     searchParams.view === 'map' ? 'map' : searchParams.view === 'calendar' ? 'calendar' : 'list';
   const scenarioId = await getActiveScenarioId();
-  const supabase = getServerClient();
+  const supabase = getServiceClient();
   // Single-by-id lookup: unscoped per task rules (runId is unguessable and carries its own scenario)
   const { data, error } = await supabase
     .from('optimization_runs')
@@ -194,7 +194,7 @@ export default async function RunPage({
 // by crew_id. The run row only stores crew_id/crew_name, so home branch and
 // crew size are joined here.
 async function loadCrewMeta(
-  supabase: ReturnType<typeof getServerClient>,
+  supabase: ReturnType<typeof getServiceClient>,
   crewIds: string[],
   scenarioId: string
 ): Promise<Record<string, string>> {
@@ -233,7 +233,7 @@ async function loadCrewMeta(
 
 // Branch id -> {id, name} for the branches a run's routes touch, sorted by name (for the filter).
 async function loadBranchNames(
-  supabase: ReturnType<typeof getServerClient>,
+  supabase: ReturnType<typeof getServiceClient>,
   branchIds: string[],
   scenarioId: string
 ): Promise<{ id: string; name: string }[]> {
@@ -248,7 +248,7 @@ async function loadBranchNames(
 // each one's labor DID get scheduled. Coverage is recovered from route stops
 // (service_minutes/60 * crew_size) — no solver change needed.
 async function loadUnassignedSummary(
-  supabase: ReturnType<typeof getServerClient>,
+  supabase: ReturnType<typeof getServiceClient>,
   run: OptimizationRun,
   scenarioId: string
 ): Promise<UnassignedSummary | null> {
@@ -291,7 +291,7 @@ async function loadUnassignedSummary(
 }
 
 async function loadFixPlan(
-  supabase: ReturnType<typeof getServerClient>,
+  supabase: ReturnType<typeof getServiceClient>,
   run: OptimizationRun,
   scenarioId: string
 ): Promise<FixPlan | null> {
@@ -336,7 +336,7 @@ async function loadFixPlan(
 }
 
 async function RunMap({ run, crewMeta, scenarioId }: { run: OptimizationRun; crewMeta: Record<string, string>; scenarioId: string }) {
-  const supabase = getServerClient();
+  const supabase = getServiceClient();
   const routes: CrewDayRoute[] = run.routes_jsonb?.per_day ?? [];
   const days = Array.from(new Set(routes.map((r) => r.day_of_week))).sort((a, b) => a - b);
 
@@ -405,7 +405,7 @@ async function RunMap({ run, crewMeta, scenarioId }: { run: OptimizationRun; cre
 }
 
 async function RunCalendarView({ run, crewMeta, scenarioId }: { run: OptimizationRun; crewMeta: Record<string, string>; scenarioId: string }) {
-  const supabase = getServerClient();
+  const supabase = getServiceClient();
   const routes: CrewDayRoute[] = run.routes_jsonb?.per_day ?? [];
   const crewUtil = run.crew_utilization ?? [];
   const crewIds = crewUtil.map((c) => c.crew_id);

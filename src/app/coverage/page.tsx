@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getServerClient } from '@/lib/supabase';
+import { getServiceClient } from '@/lib/supabase';
 import { getActiveScenarioId } from '@/lib/scenario';
 import { getPropertyMapData } from '../properties/map-data';
 import { CoverageClient } from './coverage-client';
@@ -24,7 +24,7 @@ export default async function CoveragePage() {
     );
   }
 
-  const supabase = getServerClient();
+  const supabase = getServiceClient();
   const { properties, branches } = await getPropertyMapData(supabase, { scenarioId });
 
   return (
