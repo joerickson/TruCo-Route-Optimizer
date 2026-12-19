@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
 import { getActiveScenarioId } from '@/lib/scenario';
@@ -11,6 +12,7 @@ const PYTHON_SOLVER_URL = process.env.PYTHON_SOLVER_URL ?? '';
 export async function startOptimization(
   formData: FormData
 ): Promise<{ ok: true; run_id: string } | { ok: false; error: string }> {
+  await requireSession();
   const targetWeek = String(formData.get('target_week_start_date') ?? '').trim();
   const name = String(formData.get('name') ?? '').trim() || `Run ${new Date().toISOString().slice(0, 16)}`;
   if (!targetWeek) return { ok: false, error: 'target_week_start_date required' };
@@ -28,6 +30,7 @@ export async function launchOptimization(
   targetWeek: string,
   filter?: { anchorBranchId: string | null; radiusMiles: number | null }
 ): Promise<{ ok: true; run_id: string } | { ok: false; error: string }> {
+  await requireSession();
   const supabase = getServiceClient();
   const scenarioId = await getActiveScenarioId();
   if (!scenarioId) return { ok: false, error: 'No scenario selected' };

@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
 import { geocodeAddress } from '@/lib/geocoding';
@@ -48,6 +49,7 @@ const GEOCODE_FAIL_WARNING =
   'Geocoding failed — branch will not appear on the map or be usable for optimization until the address is corrected.';
 
 export async function createBranch(formData: FormData): Promise<BranchActionResult> {
+  await requireSession();
   const parsed = readFields(formData);
   if ('error' in parsed) return { ok: false, error: parsed.error };
 
@@ -79,6 +81,7 @@ export async function createBranch(formData: FormData): Promise<BranchActionResu
 }
 
 export async function updateBranch(id: string, formData: FormData): Promise<BranchActionResult> {
+  await requireSession();
   const parsed = readFields(formData);
   if ('error' in parsed) return { ok: false, error: parsed.error };
 
@@ -132,6 +135,7 @@ export async function updateBranch(id: string, formData: FormData): Promise<Bran
 }
 
 export async function deleteBranch(id: string): Promise<BranchActionResult> {
+  await requireSession();
   const supabase = getServiceClient();
 
   // Block delete if any crew (active or inactive) references this branch.

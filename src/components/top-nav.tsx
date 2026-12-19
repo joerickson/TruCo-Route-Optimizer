@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { ScenarioSwitcher } from '@/components/scenario-switcher';
+import { logout } from '@/app/login/actions';
 import type { Scenario, ScenarioKind } from '@/lib/types';
 
 const NAV = [
@@ -59,6 +60,11 @@ export function TopNav({
           })}
         </nav>
         <ScenarioSwitcher scenarios={scenarios} activeId={activeScenarioId} />
+        <form action={logout}>
+          <button type="submit" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+            Sign out
+          </button>
+        </form>
       </div>
     </header>
   );

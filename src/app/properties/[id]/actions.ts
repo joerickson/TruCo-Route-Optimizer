@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
 import { geocodeAddress } from '@/lib/geocoding';
@@ -64,6 +65,7 @@ function readFields(formData: FormData): PropertyFields | { error: string } {
 }
 
 export async function updateProperty(id: string, formData: FormData): Promise<PropertyActionResult> {
+  await requireSession();
   try {
     const parsed = readFields(formData);
     if ('error' in parsed) return { ok: false, error: parsed.error };
@@ -120,6 +122,7 @@ export async function updateProperty(id: string, formData: FormData): Promise<Pr
 }
 
 export async function regeocodeProperty(id: string): Promise<PropertyActionResult> {
+  await requireSession();
   try {
     const supabase = getServiceClient();
     const { data: prop, error: fetchErr } = await supabase

@@ -1,3 +1,4 @@
+import { hasSession, unauthorized } from '@/lib/auth';
 import * as XLSX from 'xlsx';
 import { getServerClient } from '@/lib/supabase';
 import { getActiveScenarioId } from '@/lib/scenario';
@@ -9,6 +10,7 @@ export const dynamic = 'force-dynamic';
 // it guarantees the headers (External ID / Crew / Day) and external_id matching are correct. The
 // "Reference" sheet lists the valid crew names to enter and the accepted Day formats.
 export async function GET() {
+  if (!(await hasSession())) return unauthorized();
   const scenarioId = await getActiveScenarioId();
   const supabase = getServerClient();
   const [{ data: props }, { data: crews }] = await Promise.all([

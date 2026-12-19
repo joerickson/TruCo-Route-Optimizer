@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
@@ -15,6 +16,7 @@ export interface ActualHoursUploadResult {
 }
 
 export async function uploadActualHours(formData: FormData): Promise<ActualHoursUploadResult> {
+  await requireSession();
   const file = formData.get('file');
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: 'No file selected' };
 

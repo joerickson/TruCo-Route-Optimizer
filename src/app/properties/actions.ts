@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
 import {
@@ -31,6 +32,7 @@ export type PreviewColumnsResult =
 // Step 1 of import: read the uploaded file's header row so the UI can offer a
 // column-mapping step. Does not write anything.
 export async function previewColumns(formData: FormData): Promise<PreviewColumnsResult> {
+  await requireSession();
   try {
     const file = formData.get('file');
     if (!(file instanceof File) || file.size === 0) {
@@ -62,6 +64,7 @@ function mappingFromForm(formData: FormData): ColumnMapping {
 }
 
 export async function importAspireCsv(formData: FormData): Promise<ImportActionResult> {
+  await requireSession();
   // Wrap everything: any throw from the parser, Supabase, or applyRows should come back
   // as a structured error rather than crashing the server function (which surfaces as
   // ERR_CONNECTION_CLOSED in the browser).
@@ -300,6 +303,7 @@ function serializeRaw(raw: Record<string, unknown>): Record<string, unknown> {
 }
 
 export async function geocodePending(limit = 100) {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
   if (!scenarioId) return { ok: false, error: 'No scenario selected' };
 
@@ -341,6 +345,7 @@ export async function geocodePending(limit = 100) {
 }
 
 export async function deactivateProperty(id: string) {
+  await requireSession();
   const supabase = getServiceClient();
   const { error } = await supabase.from('properties').update({ is_active: false }).eq('id', id);
   if (error) return { ok: false, error: error.message };

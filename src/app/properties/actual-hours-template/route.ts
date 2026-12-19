@@ -1,3 +1,4 @@
+import { hasSession, unauthorized } from '@/lib/auth';
 import * as XLSX from 'xlsx';
 import { getServerClient } from '@/lib/supabase';
 import { getActiveScenarioId } from '@/lib/scenario';
@@ -8,6 +9,7 @@ export const dynamic = 'force-dynamic';
 // reference columns already populated and a blank actual_hours_per_week to fill in. Round-tripping
 // this file guarantees the headers and external_id matching are correct.
 export async function GET() {
+  if (!(await hasSession())) return unauthorized();
   const scenarioId = await getActiveScenarioId();
   const supabase = getServerClient();
   const { data } = await supabase

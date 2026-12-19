@@ -18,7 +18,7 @@ const enc = new TextEncoder();
 
 async function hmac(key: string | Uint8Array, message: string): Promise<Uint8Array> {
   const raw = typeof key === 'string' ? enc.encode(key) : key;
-  const k = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const k = await crypto.subtle.importKey('raw', raw as BufferSource, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   return new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(message)));
 }
 

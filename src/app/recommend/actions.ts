@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
 import type { Branch, Crew, Property } from '@/lib/types';
@@ -10,6 +11,7 @@ const PYTHON_SOLVER_URL = process.env.PYTHON_SOLVER_URL ?? '';
 export type RecommendActionResult = { ok: true; recommendation_id: string } | { ok: false; error: string };
 
 export async function startRecommendation(formData: FormData): Promise<RecommendActionResult> {
+  await requireSession();
   try {
     const name =
       String(formData.get('name') ?? '').trim() || `Fleet recommendation ${new Date().toISOString().slice(0, 16)}`;

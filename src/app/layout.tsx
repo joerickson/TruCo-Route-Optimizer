@@ -3,6 +3,8 @@ import './globals.css';
 import { TopNav } from '@/components/top-nav';
 import { getServiceClient } from '@/lib/supabase';
 import { getActiveScenarioId } from '@/lib/scenario';
+import { hasSession } from '@/lib/auth';
+import { LoginForm } from '@/app/login/login-form';
 
 export const metadata: Metadata = {
   title: 'TruCo Route Optimizer',
@@ -10,6 +12,20 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Second gate behind middleware: with no session, render only the login form.
+  // No nav, no scenario query, and `children` is never rendered.
+  if (!(await hasSession())) {
+    return (
+      <html lang="en">
+        <body className="min-h-screen bg-background font-sans antialiased">
+          <main className="container py-6">
+            <LoginForm />
+          </main>
+        </body>
+      </html>
+    );
+  }
+
   // Resolve the scenario list + active scenario for the nav. Wrapped in try/catch
   // so a missing Supabase env (e.g. the build-time prerender of /_not-found, where
   // no env vars are present) degrades to an empty switcher instead of throwing.

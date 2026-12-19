@@ -1,3 +1,4 @@
+import { hasSession, unauthorized } from '@/lib/auth';
 import { getServiceClient } from '@/lib/supabase';
 import type { OptimizationRun } from '@/lib/types';
 import { dayName } from '@/lib/utils';
@@ -5,6 +6,7 @@ import { dayName } from '@/lib/utils';
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req: Request, { params }: { params: { runId: string } }) {
+  if (!(await hasSession())) return unauthorized();
   const supabase = getServiceClient();
   const { data, error } = await supabase.from('optimization_runs').select('*').eq('id', params.runId).maybeSingle();
   if (error || !data) {

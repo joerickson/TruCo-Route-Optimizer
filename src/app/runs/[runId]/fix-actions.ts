@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
 import { launchOptimization } from '@/app/optimize/actions';
@@ -11,6 +12,7 @@ export type ApplyFixResult = { ok: true; run_id: string } | { ok: false; error: 
 const REC_MAX_HOURS_PER_DAY = 10;
 
 export async function applyUnassignedFix(runId: string): Promise<ApplyFixResult> {
+  await requireSession();
   try {
     const supabase = getServiceClient();
 

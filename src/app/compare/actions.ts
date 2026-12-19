@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
 import { parseScheduleFile, parseDayOfWeek, resolveCrewId } from '@/lib/schedule-import';
@@ -17,6 +18,7 @@ export interface ScheduleScoreResult {
 export type ScheduleActionResult = ScheduleScoreResult | { ok: false; error: string };
 
 export async function uploadAndScoreSchedule(formData: FormData): Promise<ScheduleActionResult> {
+  await requireSession();
   try {
     const file = formData.get('file');
     const name = String(formData.get('name') ?? '').trim() || `Current schedule ${new Date().toISOString().slice(0, 16)}`;

@@ -1,3 +1,4 @@
+import { hasSession, unauthorized } from '@/lib/auth';
 import { getServiceClient } from '@/lib/supabase';
 
 export const dynamic = 'force-dynamic';
@@ -23,6 +24,7 @@ function csvCell(v: unknown): string {
 }
 
 export async function GET(_req: Request, { params }: { params: { importRunId: string } }) {
+  if (!(await hasSession())) return unauthorized();
   const supabase = getServiceClient();
   const [{ data: run }, { data: skipped, error }] = await Promise.all([
     supabase.from('import_runs').select('id, filename').eq('id', params.importRunId).maybeSingle(),
