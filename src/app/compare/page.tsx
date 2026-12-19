@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import { Suspense } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServiceClient } from '@/lib/supabase';
@@ -21,6 +22,7 @@ function nextMonday(): string {
 }
 
 export default async function ComparePage({ searchParams }: { searchParams: { baseline?: string; optimized?: string } }) {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
   const supabase = getServiceClient();
 

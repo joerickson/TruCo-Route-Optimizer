@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -29,6 +30,7 @@ export default async function RunPage({
   params: { runId: string };
   searchParams: { view?: string; branch?: string };
 }) {
+  await requireSession();
   const view: 'list' | 'map' | 'calendar' =
     searchParams.view === 'map' ? 'map' : searchParams.view === 'calendar' ? 'calendar' : 'list';
   const scenarioId = await getActiveScenarioId();

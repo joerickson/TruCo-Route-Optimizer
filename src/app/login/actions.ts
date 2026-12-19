@@ -29,9 +29,13 @@ export async function login(formData: FormData): Promise<LoginResult> {
     return { ok: false, error: 'Too many wrong attempts. Try again in 10 minutes.' };
   }
 
+  // Count the attempt BEFORE the async compare. The lockout check above and
+  // this write run in the same synchronous turn, so parallel guesses from one
+  // IP cannot all slip past the limit; a correct password clears the count.
+  recordFailure(ip);
+
   const password = String(formData.get('password') ?? '');
   if (!(await passwordMatches(password, env))) {
-    recordFailure(ip);
     return { ok: false, error: 'Wrong password.' };
   }
   clearFailures(ip);

@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import Link from 'next/link';
 import { getServiceClient } from '@/lib/supabase';
 import { getActiveScenarioId } from '@/lib/scenario';
@@ -7,6 +8,7 @@ import { CoverageClient } from './coverage-client';
 export const dynamic = 'force-dynamic';
 
 export default async function CoveragePage() {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
 
   if (!scenarioId) {

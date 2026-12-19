@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getServiceClient } from '@/lib/supabase';
@@ -9,6 +10,7 @@ import { getActiveScenarioId } from '@/lib/scenario';
 export const dynamic = 'force-dynamic';
 
 export default async function CrewsPage() {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
   const supabase = getServiceClient();
   const [{ data: crewsData }, { data: branchesData }] = await Promise.all([

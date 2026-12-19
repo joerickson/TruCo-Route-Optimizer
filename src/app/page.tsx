@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { getServiceClient } from '@/lib/supabase';
@@ -35,6 +36,7 @@ async function getCounts(scenarioId: string) {
 }
 
 export default async function HomePage() {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
 
   if (!scenarioId) {

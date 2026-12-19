@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -23,6 +24,7 @@ export default async function PropertiesPage({
 }: {
   searchParams: { page?: string; q?: string; view?: string };
 }) {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
 
   if (!scenarioId) {

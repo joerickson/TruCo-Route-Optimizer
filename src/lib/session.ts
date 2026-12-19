@@ -71,6 +71,9 @@ export async function passwordMatches(candidate: string, env: AuthEnv): Promise<
 /** Where to send someone after login. Only same-site paths; never back to /login. */
 export function safeNextPath(next: string | null | undefined): string {
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return '/';
+  // URL parsers strip tab/CR/LF, so "/\t/evil.com" would collapse to "//evil.com".
+  // Refuse any control character or whitespace outright.
+  if (/[\u0000-\u0020\u007f-\u009f\u2028\u2029]/.test(next)) return '/';
   if (next === '/login' || next.startsWith('/login?') || next.startsWith('/login/')) return '/';
   return next;
 }

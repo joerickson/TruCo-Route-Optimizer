@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { getServiceClient } from '@/lib/supabase';
@@ -14,6 +15,7 @@ function isDeltaShape(r: RecommendationResult | null | undefined): boolean {
 }
 
 export default async function RecommendPage() {
+  await requireSession();
   const supabase = getServiceClient();
   const scenarioId = await getActiveScenarioId();
   const { data } = await supabase

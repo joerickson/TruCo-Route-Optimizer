@@ -67,6 +67,12 @@ describe('safeNextPath', () => {
     expect(safeNextPath('/runs/1?x=1')).toBe('/runs/1?x=1');
   });
 
+  it('rejects control characters and whitespace that URL parsing would strip', () => {
+    for (const bad of ['/\t/evil.com', '/\n/evil.com', '/\r/evil.com', '/\t\n/evil.com', '/ /evil.com', '/a\u0000b', '/\u2028/evil.com']) {
+      expect(safeNextPath(bad)).toBe('/');
+    }
+  });
+
   it('falls back to / for anything that could leave the site', () => {
     for (const bad of ['//evil.com', 'https://evil.com', '/\\evil.com', 'runs', '', null, undefined, '/login', '/login?next=/x']) {
       expect(safeNextPath(bad)).toBe('/');
