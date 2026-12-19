@@ -72,7 +72,7 @@ export default async function HomePage() {
             <CardDescription>{error}</CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>.env.local</code>,
+            Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in <code>.env.local</code>,
             then run the migrations under <code>supabase/migrations/</code>.
           </CardContent>
         </Card>

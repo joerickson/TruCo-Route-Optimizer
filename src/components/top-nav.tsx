@@ -42,7 +42,7 @@ export function TopNav({
         <Link href="/" className="font-semibold tracking-tight">
           TruCo<span className="text-primary"> Routes</span>
         </Link>
-        <nav className="flex items-center gap-1">
+        <nav className="flex min-w-0 items-center gap-1 overflow-x-auto">
           {nav.map((item) => {
             const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
             return (
@@ -60,8 +60,8 @@ export function TopNav({
           })}
         </nav>
         <ScenarioSwitcher scenarios={scenarios} activeId={activeScenarioId} />
-        <form action={logout}>
-          <button type="submit" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
+        <form action={logout} className="shrink-0">
+          <button type="submit" className="whitespace-nowrap text-sm text-muted-foreground transition-colors hover:text-foreground">
             Sign out
           </button>
         </form>
