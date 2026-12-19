@@ -1,6 +1,8 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
+import { solverHeaders } from '@/lib/solver-headers';
 import { getActiveScenarioId } from '@/lib/scenario';
 import { filterPropertiesWithinRadius } from '@/lib/property-radius';
 import type { Branch, Crew, Property } from '@/lib/types';
@@ -11,6 +13,7 @@ const PYTHON_SOLVER_URL = process.env.PYTHON_SOLVER_URL ?? '';
 export async function startOptimization(
   formData: FormData
 ): Promise<{ ok: true; run_id: string } | { ok: false; error: string }> {
+  await requireSession();
   const targetWeek = String(formData.get('target_week_start_date') ?? '').trim();
   const name = String(formData.get('name') ?? '').trim() || `Run ${new Date().toISOString().slice(0, 16)}`;
   if (!targetWeek) return { ok: false, error: 'target_week_start_date required' };
@@ -28,6 +31,7 @@ export async function launchOptimization(
   targetWeek: string,
   filter?: { anchorBranchId: string | null; radiusMiles: number | null }
 ): Promise<{ ok: true; run_id: string } | { ok: false; error: string }> {
+  await requireSession();
   const supabase = getServiceClient();
   const scenarioId = await getActiveScenarioId();
   if (!scenarioId) return { ok: false, error: 'No scenario selected' };
@@ -104,7 +108,7 @@ async function invokeSolver(
   }
   const res = await fetch(PYTHON_SOLVER_URL, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: solverHeaders(),
     body: JSON.stringify({ run_id: runId, ...payload, properties: withEffectiveLabor(payload.properties) }),
   });
   if (!res.ok) throw new Error(`Solver returned ${res.status}: ${await res.text()}`);

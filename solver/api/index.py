@@ -23,6 +23,7 @@ Vercel Python uses the BaseHTTPRequestHandler-style handler convention.
 """
 from __future__ import annotations
 
+import hmac
 import json
 import math
 import os
@@ -1420,8 +1421,27 @@ def _persist(run_id: str, result: dict[str, Any]) -> None:
     })
 
 
+def _authorized(header_value: str | None) -> bool:
+    """True only when the request carries `Authorization: Bearer <SOLVER_SHARED_SECRET>`.
+
+    Fails closed: with the env var unset, every POST is refused. Only the web
+    app (which holds the same secret) may start solver jobs.
+    """
+    secret = os.environ.get("SOLVER_SHARED_SECRET", "")
+    if not secret or not header_value or not header_value.startswith("Bearer "):
+        return False
+    return hmac.compare_digest(header_value[len("Bearer "):].encode("utf-8"), secret.encode("utf-8"))
+
+
 class handler(BaseHTTPRequestHandler):
     def do_POST(self):  # noqa: N802 (Vercel convention)
+        # Auth before touching the body: unauthenticated callers get nothing.
+        if not _authorized(self.headers.get("authorization")):
+            self.send_response(401)
+            self.send_header("content-type", "application/json")
+            self.end_headers()
+            self.wfile.write(json.dumps({"status": "failed", "error": "unauthorized"}).encode("utf-8"))
+            return
         try:
             length = int(self.headers.get("content-length", 0))
             body = self.rfile.read(length)
@@ -1489,8 +1509,7 @@ class handler(BaseHTTPRequestHandler):
             "import_errors": _IMPORT_ERRORS,
             "supabase_url_set": bool(os.environ.get("NEXT_PUBLIC_SUPABASE_URL") or os.environ.get("SUPABASE_URL")),
             "supabase_key_set": bool(key),
-            "supabase_key_len": len(key),
-            "supabase_key_prefix": key[:8] if key else "",
+            "solver_secret_set": bool(os.environ.get("SOLVER_SHARED_SECRET")),
         }
         self.send_response(200)
         self.send_header("content-type", "application/json")

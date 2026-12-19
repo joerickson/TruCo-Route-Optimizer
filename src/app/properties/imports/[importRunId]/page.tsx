@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,6 +21,7 @@ interface ImportRunRow {
 }
 
 export default async function ImportRunPage({ params }: { params: { importRunId: string } }) {
+  await requireSession();
   const supabase = getServiceClient();
   const [{ data: run, error: runErr }, { data: skipped }] = await Promise.all([
     supabase.from('import_runs').select('*').eq('id', params.importRunId).maybeSingle(),

@@ -1,6 +1,8 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
+import { solverHeaders } from '@/lib/solver-headers';
 import type { Branch, Crew, Property } from '@/lib/types';
 import { withEffectiveLabor } from '@/lib/effective-labor';
 import { getActiveScenarioId } from '@/lib/scenario';
@@ -10,6 +12,7 @@ const PYTHON_SOLVER_URL = process.env.PYTHON_SOLVER_URL ?? '';
 export type RecommendActionResult = { ok: true; recommendation_id: string } | { ok: false; error: string };
 
 export async function startRecommendation(formData: FormData): Promise<RecommendActionResult> {
+  await requireSession();
   try {
     const name =
       String(formData.get('name') ?? '').trim() || `Fleet recommendation ${new Date().toISOString().slice(0, 16)}`;
@@ -77,7 +80,7 @@ async function invokeRecommend(
   if (!PYTHON_SOLVER_URL) throw new Error('PYTHON_SOLVER_URL is not configured.');
   const res = await fetch(PYTHON_SOLVER_URL, {
     method: 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: solverHeaders(),
     body: JSON.stringify({
       recommendation_id: recId,
       mode: 'recommend',

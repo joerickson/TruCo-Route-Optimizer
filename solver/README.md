@@ -26,6 +26,8 @@ solver/
 4. **Environment variables** (Production + Preview):
    - `NEXT_PUBLIC_SUPABASE_URL` (or `SUPABASE_URL`) — Supabase project URL
    - `SUPABASE_SERVICE_ROLE_KEY` — service-role key (writes to `optimization_runs`)
+   - `SOLVER_SHARED_SECRET` — must match the web app's value. Every POST needs
+     `Authorization: Bearer <secret>`; with it unset the solver refuses all jobs.
 5. Deploy. Note the production URL; you'll wire it into the Next.js project as
    `PYTHON_SOLVER_URL` (full URL, e.g. `https://truco-solver.vercel.app/api/solver`).
 

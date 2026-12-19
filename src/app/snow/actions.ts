@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
 import { getActiveScenarioId } from '@/lib/scenario';
@@ -17,6 +18,7 @@ export interface SnowSettingsInput {
 // the flat sidewalk time, and per-tier plow hours. Revalidates /snow so the results
 // recompute server-side with the new inputs.
 export async function updateSnowSettings(input: SnowSettingsInput): Promise<SnowSettingsResult> {
+  await requireSession();
   try {
     const scenarioId = await getActiveScenarioId();
     if (!scenarioId) return { ok: false, error: 'No scenario selected' };

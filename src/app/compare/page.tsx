@@ -1,6 +1,7 @@
+import { requireSession } from '@/lib/auth';
 import { Suspense } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { getServerClient } from '@/lib/supabase';
+import { getServiceClient } from '@/lib/supabase';
 import type { OptimizationRun } from '@/lib/types';
 import { compareSchedules } from '@/lib/schedule-compare';
 import { CompareSelectors } from './compare-selectors';
@@ -21,8 +22,9 @@ function nextMonday(): string {
 }
 
 export default async function ComparePage({ searchParams }: { searchParams: { baseline?: string; optimized?: string } }) {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
-  const supabase = getServerClient();
+  const supabase = getServiceClient();
 
   const [{ data: baselineRows }, { data: optimizedRows }] = await Promise.all([
     supabase.from('optimization_runs').select('id, name, created_at, status').eq('scenario_id', scenarioId ?? '').eq('run_kind', 'baseline').eq('status', 'completed').order('created_at', { ascending: false }).limit(20),

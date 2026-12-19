@@ -1,3 +1,4 @@
+import { hasSession, unauthorized } from '@/lib/auth';
 import * as XLSX from 'xlsx';
 
 export const dynamic = 'force-dynamic';
@@ -19,6 +20,7 @@ const HEADERS = [
 ];
 
 export async function GET() {
+  if (!(await hasSession())) return unauthorized();
   const example = {
     'Property ID': 'A-1001',
     Property: 'Example Property LLC',

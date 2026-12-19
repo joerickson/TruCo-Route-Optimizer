@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ChevronLeft } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +22,7 @@ interface BranchRow {
 }
 
 export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
   const supabase = getServiceClient();
 

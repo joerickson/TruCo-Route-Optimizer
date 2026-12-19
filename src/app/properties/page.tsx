@@ -1,8 +1,9 @@
+import { requireSession } from '@/lib/auth';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
-import { getServerClient } from '@/lib/supabase';
+import { getServiceClient } from '@/lib/supabase';
 import { ImportForm } from './import-form';
 import { ActualHoursForm } from './actual-hours-form';
 import { ViewToggle } from './view-toggle';
@@ -23,6 +24,7 @@ export default async function PropertiesPage({
 }: {
   searchParams: { page?: string; q?: string; view?: string };
 }) {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
 
   if (!scenarioId) {
@@ -39,7 +41,7 @@ export default async function PropertiesPage({
   const view: 'list' | 'map' = searchParams.view === 'map' ? 'map' : 'list';
   const page = Math.max(1, parseInt(searchParams.page ?? '1', 10) || 1);
   const q = (searchParams.q ?? '').trim();
-  const supabase = getServerClient();
+  const supabase = getServiceClient();
 
   // List query (paginated)
   let listQuery = supabase

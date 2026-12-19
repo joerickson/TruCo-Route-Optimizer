@@ -1,3 +1,4 @@
+import { hasSession, unauthorized } from '@/lib/auth';
 import { getServiceClient } from '@/lib/supabase';
 import type { OptimizationRun } from '@/lib/types';
 import { compareSchedules } from '@/lib/schedule-compare';
@@ -6,6 +7,7 @@ import { dayName } from '@/lib/utils';
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
+  if (!(await hasSession())) return unauthorized();
   const url = new URL(req.url);
   const baselineId = url.searchParams.get('baseline');
   const optimizedId = url.searchParams.get('optimized');

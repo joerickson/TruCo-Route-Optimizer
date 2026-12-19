@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { getServiceClient } from '@/lib/supabase';
@@ -7,6 +8,7 @@ import { ACTIVE_SCENARIO_COOKIE } from '@/lib/scenario';
 type Result = { ok: true } | { ok: false; error: string };
 
 export async function setActiveScenario(id: string): Promise<Result> {
+  await requireSession();
   cookies().set(ACTIVE_SCENARIO_COOKIE, id, {
     path: '/',
     httpOnly: true,
@@ -18,6 +20,7 @@ export async function setActiveScenario(id: string): Promise<Result> {
 }
 
 export async function createScenario(formData: FormData): Promise<Result> {
+  await requireSession();
   const name = String(formData.get('name') ?? '').trim();
   const description = String(formData.get('description') ?? '').trim() || null;
   if (!name) return { ok: false, error: 'Name is required' };
@@ -35,6 +38,7 @@ export async function createScenario(formData: FormData): Promise<Result> {
 }
 
 export async function deleteScenario(formData: FormData): Promise<Result> {
+  await requireSession();
   const id = String(formData.get('id') ?? '');
   if (!id) return { ok: false, error: 'id required' };
   const supabase = getServiceClient();

@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { getServiceClient } from '@/lib/supabase';
@@ -8,6 +9,7 @@ import { CreateScenarioForm, DeleteScenarioButton } from './scenarios-ui';
 export const dynamic = 'force-dynamic';
 
 export default async function ScenariosPage() {
+  await requireSession();
   const supabase = getServiceClient();
   const [{ data }, activeId] = await Promise.all([
     supabase.from('scenarios').select('*').order('created_at', { ascending: true }),

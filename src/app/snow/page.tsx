@@ -1,3 +1,4 @@
+import { requireSession } from '@/lib/auth';
 import Link from 'next/link';
 import { getServiceClient } from '@/lib/supabase';
 import { getActiveScenarioId } from '@/lib/scenario';
@@ -13,6 +14,7 @@ export const dynamic = 'force-dynamic';
 const h = (n: number) => `${n.toFixed(1)}h`;
 
 export default async function SnowPage() {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
   if (!scenarioId) {
     return (

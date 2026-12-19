@@ -1,7 +1,8 @@
+import { requireSession } from '@/lib/auth';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { getServerClient } from '@/lib/supabase';
+import { getServiceClient } from '@/lib/supabase';
 import type { OptimizationRun, Property, Crew } from '@/lib/types';
 import { formatHours } from '@/lib/utils';
 import { effectiveLaborHours } from '@/lib/effective-labor';
@@ -16,8 +17,9 @@ export const dynamic = 'force-dynamic';
 const DEMAND_WEIGHT: Record<string, number> = { weekly: 1, biweekly: 0.5, monthly: 1 / 4.33 };
 
 export default async function CapacityPage() {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
-  const supabase = getServerClient();
+  const supabase = getServiceClient();
   const [{ data: propsData }, { data: crewsData }, { data: runData }] = await Promise.all([
     supabase.from('properties').select('*').eq('scenario_id', scenarioId ?? '').eq('is_active', true),
     supabase.from('crews').select('*').eq('scenario_id', scenarioId ?? '').eq('is_active', true),

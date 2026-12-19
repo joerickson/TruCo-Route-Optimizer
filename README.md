@@ -36,8 +36,11 @@ npm run dev
 
 ### Env vars
 
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` — Supabase project
-- `SUPABASE_SERVICE_ROLE_KEY` — service-role key for trusted server actions
+- `NEXT_PUBLIC_SUPABASE_URL` — Supabase project URL
+- `SUPABASE_SERVICE_ROLE_KEY` — service-role key; the only key the app uses (server-side)
+- `APP_PASSWORD` — the shared team password for the login page. Changing it signs everyone out.
+- `AUTH_SECRET` — random secret that signs session cookies (`openssl rand -hex 32`)
+- `SOLVER_SHARED_SECRET` — shared secret sent to the solver; must match the solver app's value
 - `GOOGLE_MAPS_API_KEY` — geocoding
 - `NEXT_PUBLIC_MAPBOX_TOKEN` — public Mapbox token for map views
 - `PYTHON_SOLVER_URL` — full URL of the Python solver project (separate Vercel project rooted at `solver/`), e.g. `https://truco-solver.vercel.app/api/solver`. Required in production.

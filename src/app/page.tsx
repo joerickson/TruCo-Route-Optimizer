@@ -1,6 +1,7 @@
+import { requireSession } from '@/lib/auth';
 import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { getServerClient } from '@/lib/supabase';
+import { getServiceClient } from '@/lib/supabase';
 import { Button } from '@/components/ui/button';
 import { getPropertyMapData } from './properties/map-data';
 import { PropertiesMapLoader } from './properties/properties-map-loader';
@@ -9,7 +10,7 @@ import { getActiveScenarioId } from '@/lib/scenario';
 export const dynamic = 'force-dynamic';
 
 async function getCounts(scenarioId: string) {
-  const supabase = getServerClient();
+  const supabase = getServiceClient();
   const [{ count: propCount }, { count: crewCount }, { count: branchCount }, { data: latestRun }, mapData] =
     await Promise.all([
       supabase.from('properties').select('*', { count: 'exact', head: true }).eq('scenario_id', scenarioId).eq('is_active', true),
@@ -35,6 +36,7 @@ async function getCounts(scenarioId: string) {
 }
 
 export default async function HomePage() {
+  await requireSession();
   const scenarioId = await getActiveScenarioId();
 
   if (!scenarioId) {
@@ -72,7 +74,7 @@ export default async function HomePage() {
             <CardDescription>{error}</CardDescription>
           </CardHeader>
           <CardContent className="text-sm text-muted-foreground">
-            Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in <code>.env.local</code>,
+            Set <code>NEXT_PUBLIC_SUPABASE_URL</code> and <code>SUPABASE_SERVICE_ROLE_KEY</code> in <code>.env.local</code>,
             then run the migrations under <code>supabase/migrations/</code>.
           </CardContent>
         </Card>

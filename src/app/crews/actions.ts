@@ -1,4 +1,5 @@
 'use server';
+import { requireSession } from '@/lib/auth';
 import { revalidatePath } from 'next/cache';
 import { getServiceClient } from '@/lib/supabase';
 import { getActiveScenarioId } from '@/lib/scenario';
@@ -57,6 +58,7 @@ function readFields(formData: FormData): CrewFields | { error: string } {
 }
 
 export async function createCrew(formData: FormData): Promise<CrewActionResult> {
+  await requireSession();
   const parsed = readFields(formData);
   if ('error' in parsed) return { ok: false, error: parsed.error };
 
@@ -72,6 +74,7 @@ export async function createCrew(formData: FormData): Promise<CrewActionResult> 
 }
 
 export async function updateCrew(id: string, formData: FormData): Promise<CrewActionResult> {
+  await requireSession();
   const parsed = readFields(formData);
   if ('error' in parsed) return { ok: false, error: parsed.error };
 
@@ -87,6 +90,7 @@ export async function updateCrew(id: string, formData: FormData): Promise<CrewAc
 // reference crew_id, plus properties.assigned_crew_id (ON DELETE SET NULL would
 // strip useful state from completed runs).
 export async function deactivateCrew(id: string): Promise<CrewActionResult> {
+  await requireSession();
   const supabase = getServiceClient();
   const { error } = await supabase.from('crews').update({ is_active: false }).eq('id', id);
   if (error) return { ok: false, error: error.message };
@@ -95,6 +99,7 @@ export async function deactivateCrew(id: string): Promise<CrewActionResult> {
 }
 
 export async function reactivateCrew(id: string): Promise<CrewActionResult> {
+  await requireSession();
   const supabase = getServiceClient();
   const { error } = await supabase.from('crews').update({ is_active: true }).eq('id', id);
   if (error) return { ok: false, error: error.message };
